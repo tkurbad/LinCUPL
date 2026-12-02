@@ -393,6 +393,46 @@ if(Python3_EXECUTABLE)
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/plc_v8_io.py"
                 "$<TARGET_FILE_DIR:cupl>")
     set_tests_properties(plc_v8_io PROPERTIES TIMEOUT 180)
+    add_test(NAME gal20vp8_pins
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/gal20vp8_pins.py"
+                "$<TARGET_FILE_DIR:csim>")
+    set_tests_properties(gal20vp8_pins PROPERTIES TIMEOUT 300)
+    add_test(NAME csim_ra10_startup
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/csim_ra10_startup.py"
+                "$<TARGET_FILE_DIR:cupl>")
+    set_tests_properties(csim_ra10_startup PROPERTIES TIMEOUT 120)
+    add_test(NAME csim_pal20rp
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/csim_pal20rp.py"
+                "$<TARGET_FILE_DIR:cupl>")
+    set_tests_properties(csim_pal20rp PROPERTIES TIMEOUT 600)
+    add_test(NAME csim_pal20rp_startup
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/csim_pal20rp_startup.py"
+                "$<TARGET_FILE_DIR:cupl>")
+    set_tests_properties(csim_pal20rp_startup PROPERTIES TIMEOUT 120)
+    add_test(NAME csim_ra10
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/csim_ra10.py"
+                "$<TARGET_FILE_DIR:cupl>")
+    set_tests_properties(csim_ra10 PROPERTIES TIMEOUT 180)
+    add_test(NAME csim_ra10_feedback
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/csim_ra10_feedback.py"
+                "$<TARGET_FILE_DIR:cupl>")
+    set_tests_properties(csim_ra10_feedback PROPERTIES TIMEOUT 120)
+    add_test(NAME csim_ra10_bypass
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/csim_ra10_bypass.py"
+                "$<TARGET_FILE_DIR:cupl>")
+    set_tests_properties(csim_ra10_bypass PROPERTIES TIMEOUT 120)
+    add_test(NAME csim_pal20rp_feedback
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/csim_pal20rp_feedback.py"
+                "$<TARGET_FILE_DIR:cupl>")
+    set_tests_properties(csim_pal20rp_feedback PROPERTIES TIMEOUT 120)
+    add_test(NAME csim_pal20rp8_input
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/csim_pal20rp8_input.py"
+                "$<TARGET_FILE_DIR:cupl>")
+    set_tests_properties(csim_pal20rp8_input PROPERTIES TIMEOUT 120)
+    add_test(NAME csim_ra10_abs_feedback
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/csim_ra10_abs_feedback.py"
+                "$<TARGET_FILE_DIR:cupl>")
+    set_tests_properties(csim_ra10_abs_feedback PROPERTIES TIMEOUT 240)
     add_test(NAME csim_plc_v8_startup
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/csim_plc_v8_startup.py"
                 "$<TARGET_FILE_DIR:cupl>")
@@ -405,9 +445,29 @@ if(Python3_EXECUTABLE)
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/csim_pal19_connections.py"
                 "$<TARGET_FILE_DIR:csim>")
     set_tests_properties(csim_pal19_connections PROPERTIES TIMEOUT 120)
+    add_test(NAME devmlcc_ground
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/devmlcc_ground.py"
+                "${CMAKE_BINARY_DIR}/bin")
+    set_tests_properties(devmlcc_ground PROPERTIES TIMEOUT 120)
+    add_test(NAME csim_pal20l2_package
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/csim_pal20l2_package.py"
+                "${CMAKE_BINARY_DIR}/bin")
+    set_tests_properties(csim_pal20l2_package PROPERTIES TIMEOUT 120)
+    add_test(NAME devpal24_power
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/devpal24_power.py"
+                "${CMAKE_BINARY_DIR}/bin")
+    set_tests_properties(devpal24_power PROPERTIES TIMEOUT 120)
+    add_test(NAME csim_pal20g10_connections
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/csim_pal20g10_connections.py"
+                "$<TARGET_FILE_DIR:cupl>")
+    set_tests_properties(csim_pal20g10_connections PROPERTIES TIMEOUT 180)
     add_test(NAME csim_rsp8_connections
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/csim_rsp8_connections.py"
                 "$<TARGET_FILE_DIR:csim>")
+    add_test(NAME csim_pal_polarity
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/csim_pal_polarity.py"
+                "$<TARGET_FILE_DIR:csim>")
+    set_tests_properties(csim_pal_polarity PROPERTIES TIMEOUT 600)
     add_test(NAME devpal_simple
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/devpal_simple.py"
             "$<TARGET_FILE_DIR:csim>")
@@ -576,6 +636,14 @@ if(Python3_EXECUTABLE)
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/csim_atv5000_latched_output.py"
                 "$<TARGET_FILE_DIR:cupl>")
     set_tests_properties(csim_atv5000_latched_output PROPERTIES TIMEOUT 120)
+    add_test(NAME csim_gal_vp8
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/csim_gal_vp8.py"
+                "$<TARGET_FILE_DIR:csim>")
+    set_tests_properties(csim_gal_vp8 PROPERTIES TIMEOUT 600)
+    add_test(NAME csim_vp8_buffers
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/csim_vp8_buffers.py"
+                "$<TARGET_FILE_DIR:csim>")
+    set_tests_properties(csim_vp8_buffers PROPERTIES TIMEOUT 300)
     add_test(NAME csim_v8h_jed
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/csim_v8h_jed.py"
             "$<TARGET_FILE_DIR:csim>")
@@ -601,11 +669,19 @@ if(Python3_EXECUTABLE)
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/csim_gal20x_powerup.py"
                 "$<TARGET_FILE_DIR:cupl>")
     set_tests_properties(csim_gal20x_powerup PROPERTIES TIMEOUT 120)
+    add_test(NAME csim_pal22rx8
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/csim_pal22rx8.py"
+                "$<TARGET_FILE_DIR:csim>")
+    set_tests_properties(csim_pal22rx8 PROPERTIES TIMEOUT 300)
     add_test(NAME csim_gal20x
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/csim_gal20x.py"
                 "$<TARGET_FILE_DIR:cupl>")
     set_tests_properties(csim_gal20x PROPERTIES TIMEOUT 120)
 
+    add_test(NAME csim_hidden_d_polarity
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/csim_hidden_d_polarity.py"
+                "$<TARGET_FILE_DIR:cupl>")
+    set_tests_properties(csim_hidden_d_polarity PROPERTIES TIMEOUT 120)
     add_test(NAME csim_explicit_feedback
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/csim_explicit_feedback.py"
                 "$<TARGET_FILE_DIR:cupl>")
@@ -618,6 +694,14 @@ if(Python3_EXECUTABLE)
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/automatic_minimize.py"
             "$<TARGET_FILE_DIR:cupl>")
     set_tests_properties(automatic_minimize PROPERTIES TIMEOUT 120)
+    add_test(NAME csim_pal18g8
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/csim_pal18g8.py"
+                "$<TARGET_FILE_DIR:cupl>")
+    set_tests_properties(csim_pal18g8 PROPERTIES TIMEOUT 300)
+    add_test(NAME csim_pal20g10
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/csim_pal20g10.py"
+                "$<TARGET_FILE_DIR:cupl>")
+    set_tests_properties(csim_pal20g10 PROPERTIES TIMEOUT 600)
     add_test(NAME csim_plc18
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/csim_plc18.py"
                 "$<TARGET_FILE_DIR:cupl>")
@@ -642,10 +726,26 @@ if(Python3_EXECUTABLE)
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/csim_pal18.py"
                 "$<TARGET_FILE_DIR:cupl>")
     set_tests_properties(csim_pal18 PROPERTIES TIMEOUT 300)
+    add_test(NAME csim_dedicated_pal
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/csim_dedicated_pal.py"
+                "$<TARGET_FILE_DIR:csim>")
+    set_tests_properties(csim_dedicated_pal PROPERTIES TIMEOUT 300)
     add_test(NAME csim_fixed_pal
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/csim_fixed_pal.py"
                 "$<TARGET_FILE_DIR:cupl>")
     set_tests_properties(csim_fixed_pal PROPERTIES TIMEOUT 300)
+    add_test(NAME csim_pal_ecl
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/csim_pal_ecl.py"
+                "$<TARGET_FILE_DIR:csim>")
+    set_tests_properties(csim_pal_ecl PROPERTIES TIMEOUT 600)
+    add_test(NAME csim_pal_wide
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/csim_pal_wide.py"
+                "${CMAKE_BINARY_DIR}/bin")
+    set_tests_properties(csim_pal_wide PROPERTIES TIMEOUT 300)
+    add_test(NAME csim_pal24
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/csim_pal24.py"
+                "${CMAKE_BINARY_DIR}/bin")
+    set_tests_properties(csim_pal24 PROPERTIES TIMEOUT 300)
     add_test(NAME csim_pal_steering
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/csim_pal_steering.py"
                 "$<TARGET_FILE_DIR:cupl>")

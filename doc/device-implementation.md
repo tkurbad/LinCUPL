@@ -287,9 +287,18 @@ are reported.
 
 | Family / interface | Deliberate difference |
 | --- | --- |
+| PAL20RA10 startup | Set all four package interfaces to raw-register reset low. The polarity XOR precedes the register, so enabled physical outputs initially read high for either programmed polarity. The reader applies the same startup correction to archival libraries. |
+| Enhanced PAL20RP4/6/8/10 A variants | Model the polarity XOR before D and reset raw Q low, so all registered pins start high. The reader applies the same two simulation attributes to archival libraries; fuse maps are unchanged. |
+| PAL20G10 28-pin packages | Connect the clock group to the ten D arrays, not their adjacent OE arrays. The reader applies the same endpoint correction to archival libraries. |
 | PLC16V8/PLC20V8 startup | Model the XOR before D and raw-Q reset to zero. All registered outputs start high regardless of their programmed polarity. The reader applies these simulation settings to archival libraries too. |
 | PLC16V8/PLC20V8 | Register feedback uses Q-bar in the physical pad columns. Remove the extra node inversion in `f16v8d` and the reversed register columns in `f16v8`, `f20v8`, `f20v8d` and `f20v8s`. The reader applies the same repairs to archival libraries. |
+| PAL20RP4/RP8 LCC | Map feedback columns 30/31 to output pin 19, replacing pin 16. PAL20RP8 also maps columns 34/35 to output pin 18, replacing pin 15. The reader applies these bounded pin-number corrections to archival libraries. |
+| Enhanced PAL20RP8 LCC | Map dedicated input columns 20/21 to pin 9 instead of the unconnected pin 8. The reader applies the same bounded pin-number correction to archival libraries. |
+| GAL20VP8 PLCC | Rotate all physical pin endpoints by seven positions to match the package mark: clock 2, output enable 14, ground 21 and supply 7. Correct pin records, nodes, connection endpoints and fuse-plot labels in all four views. The reader applies the same repair to archival entries identified by their old power pins. Fuse coordinates and compatibility bytes are retained. |
 | PAL19 R/T LCC | Connect the first input register or latch to pin 3 instead of pin 2. The reader applies the same single-endpoint correction to archival libraries. |
+| Older LCC ground attributes | Set ground to pin 15 in the 17 PAL interfaces listed by `devmlcc_ground.py`, matching their pin-function records. Pin 14 remains an exported input in PALASM netlists. The reader applies the same one-byte correction to archival libraries. |
+| PAL20L2 MLCC | Move the second output and its product array from pin 21 to pin 22; pin 21 remains an input. The reader applies the same bounded correction to archival libraries. |
+| PAL24L10 and PAL24R10 | Correct the swapped power pins: VCC is pin 7 and ground is pin 21. Update both attributes and pin-function records; the reader applies the same correction to archival libraries. |
 | PAL20RSP8 DIP and LCC | Replace the duplicated penultimate-register endpoint in both clock and output-enable groups with the last register (DIP pin 15, LCC pin 18). The reader applies the same correction to archival libraries; all other connection bytes are retained. |
 | Simple PAL, all eight L/H interfaces | Use revision 1, clear the inactive PROM width and omit empty fitter arguments. Generate line IDs in package order and initialize the expandable term workspace with 16 entries instead of 40. Fuse columns, output polarity and product allocations are unchanged. |
 | PAL16L2/H2 | Remove the unused line-ID gap; input slots become 19 instead of 20, including the sentinel and both power pins. |
@@ -336,6 +345,25 @@ designs. The ATF2500C user row retains its initialized-one behavior; it is
 not exposed as the compiler's part-number signature. Undocumented compatibility
 fuses keep explicit defaults without an inferred circuit function.
 
+The GAL20VP8 PLCC package mapping follows the manufacturer's
+[GAL20VP8 data sheet](https://www.latticesemi.com/api/document/download?id=116),
+pages 1, 5, 7 and 9. `gal20vp8_pins` compares every generated record with
+its reviewed archival transformation, checks reader idempotence, and
+compares DIP/PLCC fuse maps for every dedicated input and output across
+all three modes and automatic selection. ABS vectors and incorrect
+expectations check both the installed and archival libraries; fuse plots
+must identify the physical PLCC output pins.
+
+GAL16VP8 and GAL20VP8 output buffers follow AC2 as specified in the
+[Lattice GAL16VP8](https://www.latticesemi.com/api/document/download?id=109)
+and [GAL20VP8](https://www.latticesemi.com/api/document/download?id=116)
+data sheets, pages 4, 6 and 8. In ABS simulation, `q.tec='b'0` releases a
+high output and `q.tec='b'1` drives it. A released combinational pad reads
+an explicitly supplied external level; register feedback remains available
+with its output disabled. `csim_vp8_buffers` covers both buffer settings,
+both declared pin polarities, every output, all modes and automatic mode
+selection, including compiler fuse values and incorrect-vector rejection.
+
 The simple PAL models follow the input and sum connections in the
 [MMI PAL Handbook](https://bitsavers.trailing-edge.com/components/mmi/_dataBooks/1981_MMI_PAL_Handbook_2ed.pdf),
 logic diagrams on printed pages 2-8 through 2-11. Their sixteen populated
@@ -354,6 +382,20 @@ equivalence/counterexample checks cover the fixed-polarity decoder. A
 JEDEC heading or explicit device name is required because L/H polarity
 is not stored in the fuse map. The decoder shares the existing simulation
 and equivalence engines; no physical programming claim is made.
+
+The programmable-polarity `p10p8`, `p12p6`, `p14p4` and `p16p2` interfaces
+share these pin maps and product allocations. The
+[MMI LSI Databook](https://bitsavers.trailing-edge.com/components/mmi/_dataBooks/1985_MMI_LSI_Databook_6ed.pdf),
+printed pages 15-9 and 15-10, describes their independent output-polarity
+selection and absence of feedback. The retained catalog encoding appends
+one bit per output, with one selecting positive polarity. The `v` views
+have 32 product rows and three bits per output: fixed mode bits `1,0`, then
+the polarity selector. Only that catalog mode is decoded; undocumented
+mode encodings are rejected. Data-plane initialization remains writable.
+`csim_pal_polarity` exercises every row and input literal, all polarity
+combinations, compiled ABS/JEDEC behavior, constants, mode rejection and
+equivalence counterexamples. These checks establish consistency with the
+catalog encoding; they are not physical programming validation.
 
 The GAL16V8 model covers the base, A, C and CP interfaces.
 Its three operating modes follow the register, output-enable and feedback

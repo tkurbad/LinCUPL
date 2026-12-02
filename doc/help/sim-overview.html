@@ -104,6 +104,12 @@ Latches start unknown until captured; output flip-flops reset low internally.
 An open-drain high is <tt>Z</tt>; drive <tt>0</tt> or <tt>1</tt> in a vector
 to supply an external level to released combinational pad feedback. No pull-up
 is assumed. Register feedback is independent of the output buffer.</li>
+<li><b>Wide combinational PALs.</b> PAL18L4, PAL20L2 and PAL20L10
+support DIP, <tt>lcc</tt> and <tt>mlcc</tt> packages. Specify a device name.
+PAL18L4/PAL20L2 have dedicated active-low outputs without feedback;
+PAL20L10 has programmable enables and physical pad feedback. Released
+pads accept external vector levels. These maps support combinational
+comparison in <tt>jedcompare</tt>.</li>
 <li><b>Fixed PAL16/20.</b> PAL16L8/R4/R6/R8 and PAL20L8/R4/R6/R8 maps
 support DIP pin numbering, PAL16 <tt>alcc</tt>, and PAL20 <tt>lcc</tt>/<tt>mlcc</tt>
 variants. Active-high PAL16H8 maps use DIP numbering. Specify the
@@ -112,6 +118,12 @@ device in the JEDEC heading or on the command line, for example
 allocation or polarity. Combinational output enables, rising-edge clocks,
 shared active-low register enables and feedback are decoded. Registers
 start unknown; register feedback remains available with the pin disabled.</li>
+<li><b>PAL24.</b> PAL24L10/R4/R8/R10 decode their 48-column, 80-row
+array, fixed register allocation, enables and feedback. The ten output
+cells are active-low; registers start with raw Q low. Registered feedback
+remains available with the pin disabled, while combinational feedback
+uses the physical pad. Supply a device name because all four variants
+share 3840 fuses. Sequential comparison also accepts raw-Q preloads.</li>
 <li><b>PAL19 R/T.</b> All L8, R4, R6 and R8 interfaces support DIP and
 <tt>lcc</tt> packages. Each of the eleven inputs selects storage or bypass.
 R inputs capture on rising INCLK; T input latches are transparent while
@@ -119,6 +131,17 @@ INLE is low. Output registers have their own clock and active-low enable.
 Supply the device name: all sixteen interfaces share 2443 fuses. Storage
 starts unknown; sequential comparison accepts independent input-register
 <tt>R&lt;pin&gt;</tt> and input-latch <tt>L&lt;pin&gt;</tt> preloads.</li>
+<li><b>Dedicated PAL16 outputs.</b> <tt>p16ld8</tt> and <tt>p16hd8</tt>
+have eight data terms per output and six output-feedback taps. Their
+outputs are always driven, with fixed low or high polarity respectively.
+Supply the device name: their 2048 fuses contain no polarity selector,
+output-enable terms or register state.</li>
+<li><b>PAL20RP.</b> RP4/6/8 and enhanced RP4A/6A/8A/10A maps support
+DIP and LCC packages with an explicit device name. Polarity, registers,
+enables and feedback are decoded. Enhanced registers reset raw Q low
+and apply polarity before D; older eight-output catalog interfaces
+retain unknown startup and post-register polarity. Sequential comparison
+accepts known or symbolic raw-Q preloads.</li>
 <li><b>Steering PALs.</b> PAL20S10 and PAL20RS4/8/10 support DIP,
 <tt>lcc</tt> and <tt>mlcc</tt> pin numbering. Supply the device name in the
 heading or on the command line. Each shared product term can feed one
@@ -131,6 +154,11 @@ or both outputs. PAL20 names also have <tt>lcc</tt> variants. Registers
 start unknown and retain feedback with their outputs disabled. Specify
 the device name; the 2696-fuse count overlaps PEEL18CV8, which is selected
 automatically only when an unnamed map has <tt>QP20</tt>.</li>
+<li><b>PAL22RX8.</b> DIP and LCC maps decode the single-product XOR
+operand, eight-product OR sum, register bypass, independent output enables,
+global asynchronous preset/reset and feedback. Registers reset raw Q low,
+so enabled registered outputs start high independently of the XOR path.
+Sequential comparison accepts known or symbolic register preloads.</li>
 <li><b>GAL20XV10.</b> Maps have 1671 fuses, or 1631 without the signature.
 Both global modes and DIP24/PLCC28 packages support OR/XOR data paths,
 registers, term/global output enables and feedback.</li>
@@ -207,6 +235,17 @@ comparison and raw-Q preloads. TI specifies a 72-bit signature word,
 consistent with the trailing 72 bits in the map. Their encoding is not
 verified: the compiler does not emit a signature and the simulator excludes
 them from logic. Programming and timing are not simulated.</li>
+<li><b>PAL18G8.</b> The <tt>p18g8</tt> 2624-fuse map has 16 modes per
+cell. Output polarity, register bypass, output-enable source and feedback
+selection are independent. Q-bar feedback can retain a hidden register
+while the output is combinational. Registers start with raw Q low;
+sequential comparison includes hidden storage and explicit preloads.</li>
+<li><b>PAL20G10.</b> Specify <tt>p20g10</tt>, <tt>p20g10lcc</tt>,
+<tt>p20g10slcc</tt> or <tt>p20g10mlcc</tt> for 3990-fuse maps. All eight
+macrocell modes include output polarity, register bypass and pin or
+product-term enable. Registers start with raw Q low and feed back Q-bar;
+combinational outputs feed back their physical pins. Sequential comparison
+accepts independent raw-Q preloads.</li>
 <li><b>PLC16V8 and PLC20V8.</b> The <tt>f16v8</tt>/<tt>f20v8</tt>
 interfaces and their <tt>d</tt>/<tt>s</tt> compiler views use 2617/3193
 fuses. All four cell modes, polarity, Q-bar feedback and enables are

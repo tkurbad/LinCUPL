@@ -90,10 +90,31 @@ Current proof scope:
   register power-up reset does not establish a latch reset value. A
   reachable output that still depends on that value makes the comparison
   inconclusive.
+- GAL16VP8 and GAL20VP8 maps in simple, complex and registered modes,
+  including GAL20VP8 PLCC. Simple mode supports center AC1=0 only;
+  center AC1=1 has unverified behavior and is reported as unsupported.
+  Polarity, AC1 cell selection, AC2 output-buffer
+  selection, all product-disable bits, output enables and feedback are
+  decoded. Open-drain high outputs release the pin. Sequential comparison
+  handles registers and physical output feedback; disabled registered
+  outputs retain their internal feedback. Raw Q resets low, making the
+  initial output high or released, independently of programmed polarity.
 - Simple combinational PAL10L8/H8, PAL12L6/H6, PAL14L4/H4 and PAL16L2/H2
   maps. A device name in the JEDEC heading or `-d` is required: L/H output
   polarity is fixed in silicon and cannot be inferred from fuse count or
   contents. `csim -fl p10l8 design` also accepts a positional device name.
+- Programmable-polarity `p10p8`, `p12p6`, `p14p4` and `p16p2` catalog
+  maps, including their `v` views. A device name is required. These are
+  combinational outputs without feedback or output enables. The `v`
+  views double the product allocation and require the catalog's fixed
+  mode-bit pair `1,0` for each output; other encodings are rejected.
+- PAL18L4, PAL20L2 and PAL20L10 maps, including `lcc` and `mlcc`
+  packages. A device name is required. The first two have dedicated
+  active-low outputs with 6/4/4/6 and 8/8 product allocations and no
+  feedback. PAL20L10 has ten outputs with one enable and three data
+  terms each; its middle eight cells feed the physical pad back to the
+  array. A released pad can be driven externally without assuming a
+  pull-up. These maps support combinational equivalence.
 - Fixed PAL16L8/R4/R6/R8 and PAL20L8/R4/R6/R8 maps, with DIP pin numbering,
   PAL16 `alcc`, and PAL20 `lcc`/`mlcc` variants. Active-high PAL16H8 maps
   use DIP numbering. These need a device name in the heading or
@@ -103,6 +124,14 @@ Current proof scope:
   active-low output enable. Register feedback remains available while the
   pin is disabled. Registers start unknown; sequential proof requires
   explicit known or symbolic raw-Q preloads for observable initial state.
+- PAL24L10/R4/R8/R10 maps. A device name selects the fixed allocation
+  of ten output cells within the common 3840-fuse map. Combinational
+  cells have seven data terms plus an enable; registered cells have
+  eight data terms, a rising-edge clock on pin 1 and shared active-low
+  enable on pin 15. Raw Q resets low, so registered physical outputs
+  start high. Register feedback is independent of the output enable;
+  combinational feedback follows the pad. Known or symbolic preloads
+  are available for sequential comparison.
 - PAL19 R/T maps: `p19l8r/t`, `p19r4r/t`, `p19r6r/t`, `p19r8r/t`
   and their `lcc` packages. A device name is required: all 16 interfaces
   have 2443 fuses, comprising a 38-column, 64-row array and 11 independent
@@ -110,11 +139,39 @@ Current proof scope:
   T inputs are transparent at low INLE. Input and output storage starts
   unknown. Selected input storage requires sequential analysis, with
   `R<pin>` input-register or `L<pin>` input-latch preloads as needed.
+- PAL16LD8 and PAL16HD8 maps have eight data terms per dedicated output,
+  no output-enable term, and six physical output-feedback taps. They use
+  the 2048-fuse array and require a device name to select their fixed
+  output polarity. These devices have no storage; feedback networks can
+  be checked with sequential mode's combinational settling.
+- PAL20RP maps in DIP and `lcc` packages: older `p20rp4/6/8` interfaces
+  have eight outputs and 2568 fuses; enhanced `p20rp4a/6a/8a/10a` interfaces
+  have ten outputs and 3450/3370/3290/3210 fuses respectively. The names
+  select distinct maps and cannot be substituted for each other. Per-cell
+  polarity, register clocks, combinational enables and disabled-register
+  feedback are decoded. Enhanced registers reset raw Q low and put the
+  polarity XOR before D, so all registered pads start high. Older catalog
+  interfaces retain unknown startup and post-register polarity. All 14
+  require a device name; sequential proofs accept raw-Q preloads.
+- PAL20RA10 and GAL20RA10 maps: `p20ra10`, `p20ra10lcc`,
+  `p20ra10slcc`, `p20ra10mlcc`, `g20ra10` and `g20ra10lcc`.
+  A device name is required, since the 28-pin package maps differ.
+  Decode all ten cells' data, polarity, clocks, asynchronous reset/preset,
+  local/global enables and physical pad feedback. GAL signatures may be
+  omitted. Registers reset raw Q low; `csim -f` also accepts parallel
+  preload through the dedicated preload pin with the outputs disabled.
+  Permanently asserted reset and preset select combinational bypass.
 - PAL20S10 and PAL20RS4/8/10 maps, including `lcc` and `mlcc` packages.
   Shared product terms, polarity, enables, registers and feedback are
   decoded. A device name is required. Registers reset raw Q low and use
   rising-edge clocks; disabled outputs retain register feedback.
   Sequential comparison accepts known or symbolic raw-Q preloads.
+- ECL PAL10H20P8 maps, named `p1020p8` for DIP24 or `p1020p8lcc` for
+  PLCC28. All eight outputs have programmable polarity and physical pad
+  feedback. Each pair shares eight product terms exclusively; a live
+  term routed to both outputs is rejected. An empty sum still drives
+  its output because these cells have no output enables. Use sequential
+  comparison when physical output feedback is present.
 - SP/RSP catalog maps: `p16sp8`, `p16rsp4`, `p16rsp6`, `p16rsp8`,
   `p20sp8`, `p20rsp4`, `p20rsp6`, `p20rsp8`, and the four PAL20 names
   suffixed with `lcc`. Each pair's terms may feed either output, both,
@@ -124,6 +181,12 @@ Current proof scope:
   known or symbolic raw-Q preloads when initial state is observable.
   A device name is required. PAL20RSP8 shares its 2696-fuse count with
   PEEL18CV8; an unnamed map selects PEEL18CV8 only with `QP20`.
+- PAL22RX8 maps (`p22rx8`, `p22rx8lcc`), with 3616 fuses. Each cell XORs
+  one product with an eight-product OR sum before its optional D register.
+  The decoder includes independent output enables, global asynchronous
+  preset/reset, and registered or physical-pad feedback. Registers reset
+  raw Q low independently of the XOR path, making enabled registered
+  outputs high at startup. Known and symbolic raw-Q preloads are supported.
 - GAL20XV10 maps in both global modes and packages, with or without the
   signature. OR/XOR data paths and output enables are decoded. Registered
   outputs and physical feedback are supported by `--sequential`, including
@@ -143,6 +206,18 @@ Current proof scope:
 - Binary external inputs and logical output levels, including high
   impedance. Timing, hazards, programming/security settings and analog
   behavior are outside the comparison.
+- PAL18G8 (`p18g8`) maps with 2624 fuses. All 16 modes independently
+  select output polarity, register bypass, pin/product-term OE and
+  Q-bar/physical-pin feedback. An enabled Q-bar path retains its register
+  even in combinational output mode. Sequential comparison includes
+  those hidden registers, raw-Q startup and independent preloads.
+- PAL20G10 maps with 3990 fuses through `p20g10`, `p20g10lcc`,
+  `p20g10slcc` and `p20g10mlcc`. Specify the package name explicitly.
+  All eight macrocell modes include selectable polarity, registered or
+  combinational output, and pin or product-term OE. Register feedback
+  uses Q-bar independently of output polarity and OE; combinational
+  feedback observes the physical pin. Power-up clears raw Q, and
+  sequential proofs accept independent raw-Q preloads.
 - PLC16V8 and PLC20V8 maps through the `f16v8`/`f20v8` names and their
   `d`/`s` compiler views. All four macrocell modes are decoded, including
   input-only and fixed-output cells. Registers reset raw Q low and feed
@@ -173,6 +248,13 @@ Current proof scope:
   maps with buried registers. Invalid active routing configurations are
   rejected.
 
+Enhanced PAL20RP geometry, polarity and package numbering follow AMD's
+1988 Programmable Logic Handbook/Data Book, pages 5-295, 5-298 and
+5-300 through 5-303. Tests encode rows and column pairs independently,
+exercise both polarities, and check clocked feedback with disabled pads.
+The older eight-output RP interfaces model their catalog layouts; they
+are not aliases for the manufacturer's enhanced ten-output devices.
+
 PAL19 input-storage selectors, array routing and control polarity follow
 TI's [1988 Programmable Logic Data Book](https://bitsavers.trailing-edge.com/components/ti/_dataBooks/1988_TI_Programmable_Logic_Data_Book.pdf),
 pages 2-169 through 2-190. Tests encode maps independently of the compiler,
@@ -180,6 +262,27 @@ exercise every product row and input selector, and check both feedback
 paths with output buffers enabled and disabled. Compiled ABS and JEDEC
 traces also cover both packages and every stored input. This is simulator
 validation; it does not establish operation on physical devices.
+
+PAL22RX8 routing and register behavior follow AMD's
+[1988 PAL Device Data Book](https://ftpmirror.your.org/pub/misc/bitsavers/components/amd/_dataBooks/1988_AMD_PAL_Device_Data_Book.pdf),
+pages 5-87 through 5-94. Independent maps test both XOR operands, all
+bypass combinations, asynchronous controls and feedback. D, T and J/K
+behavior uses the same D-register data path; T and J/K functions are
+synthesized by the product terms, without separate register-type fuses.
+
+PAL18L4, PAL20L2 and PAL20L10 geometry follows AMD's
+[1988 PAL Device Data Book](https://ftpmirror.your.org/pub/misc/bitsavers/components/amd/_dataBooks/1988_AMD_PAL_Device_Data_Book.pdf),
+pages 5-118, 5-155 and 5-156. Independent maps exercise each physical
+row and column, both LCC package conventions, output enables and pad
+feedback. Compiled ABS/JEDEC checks cover every output and both source
+polarities. These tests validate simulation, not physical programming.
+
+PAL24 geometry, register allocation and startup follow AMD's
+[1990 PAL Device Data Book](https://ftpmirror.your.org/pub/misc/bitsavers/components/amd/programmable_logic/1990_AMD_PAL_Device_Data_Book_Bipolar_and_CMOS.pdf),
+pages 2-282 through 2-298. Independent maps check every row and column,
+both kinds of feedback, startup, raw-Q preloads and equivalent or changed
+maps. Compiled ABS and JEDEC traces cover every output and both source
+polarities. These checks validate simulation, not physical programming.
 
 Fixed PAL16/20 geometry, output cells and package numbering follow the
 [TI Programmable Logic Data Book, pages 2-3 through 2-22](https://bitsavers.trailing-edge.com/components/ti/_dataBooks/1988_TI_Programmable_Logic_Data_Book.pdf).
@@ -208,6 +311,35 @@ the extra eight bits have no modeled logic effect. Other map lengths
 must match their named entry. These are logical simulation checks, not
 physical programming verification.
 
+The VP8 decoder follows the
+[Lattice GAL16VP8](https://www.latticesemi.com/api/document/download?id=109)
+and [GAL20VP8](https://www.latticesemi.com/api/document/download?id=116)
+data sheets, pages 4 through 9. SYN/AC0 select the global mode; AC1 selects
+input/output or registered/combinational cells where that mode permits
+it. AC1 has no effect in complex mode. Simple-mode decoding supports
+AC1=0 for the two center outputs, as shown in the documented configuration.
+Their AC1=1 behavior is unverified, so those maps are reported as unsupported.
+This includes ordinary compiler maps that leave either center output unused;
+the catalog defaults are retained. Complex and registered modes do not have
+this restriction. AC2 independently selects a totem-pole output (one) or
+open drain (zero). The signature does not affect logic.
+`csim_gal_vp8` tests each data row and dedicated input literal, all polarity
+and buffer combinations, mode-dependent AC1 selection, each product-disable
+bit, output enables, every available feedback pin, package and mode rejection,
+compiled ABS/JEDEC behavior, and equivalence/counterexample results.
+
+PAL10H20P8 follows the
+[AMD PAL Device Data Book, pages 5-386 and 5-388](https://ftpmirror.your.org/pub/misc/bitsavers/components/amd/_dataBooks/1988_AMD_PAL_Device_Data_Book.pdf).
+Its 32 rows have 40 input columns, followed by eight polarity bits and
+64 steering bits. A cleared polarity bit selects positive output polarity;
+a cleared steering bit connects the term to that output. The decoder
+retains the catalog's fuse addresses and requires an explicit device name.
+`csim_pal_ecl` covers every input literal and product-row destination,
+every polarity combination, physical feedback, disconnected and invalid
+routing, package selection, compiled ABS/JEDEC vectors and equivalence
+counterexamples. The simulator models logic levels without ECL voltages
+or termination circuitry.
+
 The `p18v8` array and macrocell behavior follow the TICPAL18V8 diagrams in
 the [TI Programmable Logic Data Book, pages 2-260 through 2-262](https://bitsavers.trailing-edge.com/components/ti/_dataBooks/1988_TI_Programmable_Logic_Data_Book.pdf).
 Fuse addresses come from the catalog's array and macrocell records; its
@@ -222,6 +354,27 @@ The compiler retains the catalog's disabled signature metadata.
 equivalence ignore them. This is not validation of a device programming
 algorithm or signature encoding.
 
+PAL18G8 behavior follows the PLDC18G8 macrocell, configuration and array
+diagrams in the [Cypress 1990 BiCMOS/CMOS Data Book, pages 4-26 through
+4-31](https://bitsavers.trailing-edge.com/components/cypress/_dataBooks/1990_Cypress_BiCMOS_CMOS_Data_Book.pdf).
+Its 72 rows have 36 columns, followed by four selector bits per cell.
+C3 selects feedback independently of the output mode: zero selects Q-bar,
+one selects the physical pin. C2 selects term OE when set, the opposite
+encoding to PAL20G10. Hidden registers appear as `R21` through `R28` in
+`--list-state`, corresponding to output pins 19 through 12. Their startup
+and preload values describe raw Q; programming voltages and timing are
+outside the logical model.
+
+PAL20G10 behavior follows the PLDC20G10 macrocell diagrams, configuration
+and package tables in the [Cypress 1994 Programmable Logic Data Book,
+pages 2-39 through 2-45](https://bitsavers.trailing-edge.com/components/cypress/_dataBooks/1994_Cypress_Programmable_Logic_Data_Book.pdf).
+The decoder uses the catalog's 44-column, 90-row array and 30 selector
+fuses. It constructs a private cell view for all eight hardware modes,
+including register/product-term OE and combinational/pin OE combinations
+that the compiler does not normally emit. The DIP, JEDEC PLCC, standard
+PLCC and LCC mappings have independent raw-map tests. Programming,
+security and timing are outside the logical model.
+
 ### Sequential equivalence
 
 ```sh
@@ -229,8 +382,10 @@ jedcompare --sequential left.jed right.jed
 jedcompare --sequential --max-states 100000 --max-transitions 10000000 left.jed right.jed
 ```
 
-Sequential mode supports GAL16V8, GAL20V8, GAL20XV10, GAL22V10, GAL26CV12, PAL18V8, PAL26V12,
-PLC16V8, PLC18V8Z, PLC20V8, M16V8, PAL19, ATF750, ATF2500 and ATF150x maps. It explores reachable pairs of states from their configured
+Sequential mode supports GAL16V8, GAL20V8, GAL20XV10, GAL22V10, GAL26CV12,
+PAL18V8, PAL22RX8, PAL26V12, PLC16V8, PLC18V8Z, PLC20V8, PAL18G8, PAL20G10, M16V8,
+PAL19, PAL20RP, PAL20RA10, GAL20RA10, PAL24,
+ATF750, ATF2500 and ATF150x maps. It explores reachable pairs of states from their configured
 power-up values. It tries every binary assignment to the union
 of used inputs at each state, including asynchronous controls and clocks.
 Registers need not occupy matching macrocells or have matching counts.
@@ -240,6 +395,14 @@ pin needs a determinate pull or keeper value when its output is disabled.
 ATF150x power-down retains
 registers, clock history, output values and output enables; logical pin
 keeper state is retained too.
+
+RA10 sequential comparison holds the dedicated preload pin inactive;
+`--preload-left` and `--preload-right` select the initial raw-Q states.
+Dynamic reset and preset asserted together produce a known bypass output
+but unspecified stored Q. Such transitions make a proof inconclusive,
+including release without a clock or a single reset/preset control.
+An undriven disabled pad likewise has unknown feedback; no pull is assumed.
+Permanently bypassed cells have no live register state.
 
 The first input assignment settles the power-up inputs. Subsequent
 assignments use csim's binary-vector transition rules: register updates

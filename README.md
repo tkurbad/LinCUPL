@@ -143,6 +143,13 @@ csim -lf g20v8lcc u12     # the same as this device (for a file that does not sa
   including high impedance. A cleared option bit leaves that pin available
   for ordinary logic. Wake-up timing and electrical pin keepers are not
   simulated.
+- GAL16VP8 and GAL20VP8 maps have 2202 and 2714 fuses. All three V8
+  modes, product-disable bits and per-output buffer controls are decoded.
+  Simple mode currently requires both center AC1 bits to be zero; maps
+  with unused center outputs may therefore be unsupported.
+  QP28 selects GAL20VP8 PLCC numbering. An open-drain high is `Z`; supply
+  `0` or `1` in a vector to drive a released combinational feedback pad.
+  Register feedback remains available while its output is disabled.
 - PALCE16V8HD (`g16v8h*`) maps have 2226 fuses. QP28 selects PLCC;
   otherwise the default is DIP24. The decoder reads the simple, complex
   and registered modes, D/T selection, input and feedback latches,
@@ -155,6 +162,14 @@ csim -lf g20v8lcc u12     # the same as this device (for a file that does not sa
   of the output buffer. `jedcompare` uses the same decoder; active input
   latches require sequential analysis and can leave the initial state
   indeterminate.
+- Programmable-polarity `p10p8`, `p12p6`, `p14p4` and `p16p2` maps,
+  including their `v` catalog views, require a device name. Each output
+  has its own polarity selector. The `v` views have twice as many terms;
+  mode-bit pairs other than the catalog's `1,0` are rejected.
+- PAL18L4, PAL20L2 and PAL20L10 maps support DIP, `lcc` and `mlcc`
+  packages. Specify a device name. PAL18L4/PAL20L2 have dedicated
+  active-low outputs; PAL20L10 has programmable enables and physical
+  pad feedback. `jedcompare` checks these combinational maps.
 - Fixed PAL16L8/R4/R6/R8 and PAL20L8/R4/R6/R8 maps support DIP packages,
   PAL16 `alcc`, and PAL20 `lcc`/`mlcc` variants. Active-high PAL16H8 maps
   use DIP pin numbering. Specify the device in the JEDEC heading or
@@ -162,6 +177,10 @@ csim -lf g20v8lcc u12     # the same as this device (for a file that does not sa
   Combinational enables, register clocks and disabled-output feedback are
   decoded. Registers start unknown; `jedcompare --sequential` accepts
   explicit known or symbolic raw-Q preloads.
+- PAL24L10/R4/R8/R10 maps decode all ten fixed output cells, their
+  enables, clock and feedback. Supply a device name because all four
+  variants have 3840 fuses. Registers reset raw Q low, giving high
+  physical outputs at startup; sequential proof also accepts preloads.
 - PAL19 R/T maps support all 16 DIP and `lcc` interfaces: L8, R4, R6
   and R8 outputs with selectable input storage. R inputs capture on the
   input clock's rising edge; T inputs are transparent while INLE is low.
@@ -169,17 +188,37 @@ csim -lf g20v8lcc u12     # the same as this device (for a file that does not sa
   fuses do not identify the fixed architecture. Storage starts unknown;
   `jedcompare --sequential` accepts input-register `R<pin>` and
   input-latch `L<pin>` preloads, independently of output registers.
+- PAL16LD8 and PAL16HD8 maps use eight data terms per dedicated output,
+  with six output-feedback taps and no output-enable or register state.
+  Specify the device name to select fixed active-low or active-high polarity.
+- PAL20RP4/6/8 maps and enhanced PAL20RP4A/6A/8A/10A maps support
+  DIP and `lcc` packages. All 14 interfaces need a device name. Per-cell
+  polarity, fixed registers, enables and feedback are decoded. Enhanced
+  registers reset raw Q low and place polarity before D; older eight-output
+  catalog maps keep unknown startup and post-register polarity. Both
+  support sequential comparison with explicit raw-Q preloads.
 - PAL20S10 and PAL20RS4/8/10 maps support DIP, `lcc` and `mlcc` pin
   numbering. The decoder reads product-term steering and output polarity,
   including register reset, clock, enables and feedback. Specify the
   device name in the heading or on the command line. `jedcompare` supports
   combinational and sequential analysis of these maps.
+- ECL PAL10H20P8 maps (`p1020p8`, `p1020p8lcc`) support DIP24 and
+  PLCC28 numbering. Each pair shares eight terms through mutually
+  exclusive routing. Polarity and physical output feedback are decoded;
+  outputs are always driven. Specify the device name in the heading or
+  with `-d`; an unnamed 1352-fuse map is not inferred.
 - The `p16sp8`, `p16rsp4/6/8`, `p20sp8` and `p20rsp4/6/8` catalog
   interfaces support shared terms feeding either or both outputs. The
   PAL20 names also support `lcc`. Registers start unknown; use explicit
   raw-Q preloads for sequential proofs of observable initial state.
   These maps require a device name. An unnamed 2696-fuse map needs `QP20`
   to select PEEL18CV8, whose fuse count overlaps PAL20RSP8.
+- PAL22RX8 maps support DIP and LCC packages, the one-term/eight-term
+  XOR data path, per-output register bypass and enable, global asynchronous
+  preset/reset, and feedback while registered outputs are disabled.
+  Registers reset raw Q low, so enabled registered outputs start high.
+  `jedcompare` supports combinational and sequential analysis, including
+  independent known or symbolic register preloads.
 - GAL20XV10 maps have 1671 fuses, or 1631 without the signature. Both
   input and feedback modes, DIP24 and PLCC28, OR/XOR data paths, registers
   and term/global output enables are decoded. These maps work with
@@ -227,6 +266,17 @@ csim -lf g20v8lcc u12     # the same as this device (for a file that does not sa
   Their encoding remains unverified; the compiler does not emit a
   signature and the simulator excludes them from logic. Programming and timing
   are not simulated.
+- PAL18G8 (`p18g8`) maps use 2624 fuses. All 16 combinations of output
+  polarity, register bypass, output-enable source and independent
+  feedback selection are decoded. Feedback can use the physical pin or
+  Q-bar even while the output is combinational. Registers start with raw
+  Q low; sequential comparison includes hidden registers and preloads.
+- PAL20G10 (`p20g10`, `p20g10lcc`, `p20g10slcc`, `p20g10mlcc`)
+  maps use 3990 fuses. Specify the device name to select its package.
+  All eight combinations of output polarity, register bypass and
+  pin/product-term output enable are decoded. Registered outputs feed
+  back Q-bar and start with raw Q low; combinational outputs feed back
+  the physical pin. Sequential comparison supports raw-Q preloads.
 - PLC16V8 (`f16v8`, `f16v8d`, `f16v8s`) and PLC20V8 (`f20v8`,
   `f20v8d`, `f20v8s`) maps use 2617 and 3193 fuses. All four cell modes,
   output polarity, Q-bar feedback, term/global enables and power-up reset

@@ -1933,6 +1933,13 @@ void bind_cells(void)
             c->node_type = (int16_t)t;
             c->number = (uint16_t)rd16(node + 2);
             c->term = (uint16_t)rd16(node);
+            if (t == 0x15 && (rd32(dev_header() + 0x15) == 3210 ||
+                              rd32(dev_header() + 0x15) == 3274)) {
+                /* RA10 feedback always taps the pad, even when the ABS
+                 * equation uses the ordinary name rather than .io. */
+                c->kind = 3;
+                c->fed_back = 1;
+            }
             if (g_args[7][0] == '1') {
                 /* mode selected by the 8th phase argument ("1": virtual device) */
                 if (((s->flags & 0x20) && !(s->flags & 0x10)) || (!(s->flags & 0x20) && (s->flags & 0x10))) {
@@ -1961,9 +1968,11 @@ void bind_cells(void)
         }
     }
     g_pin_and_node_resets = (has_node_5_or_7 && has_pin_kind_e);
+    uint32_t buffer_fuses = rd32(dev_header() + 0x15);
+    int has_buffer_control = buffer_fuses == 2226 || buffer_fuses == 2202 ||
+                             buffer_fuses == 2714;
     for (int i = 0; i < g_nsyms; i++) {
-        g_cells[i].buffer_control = rd32(dev_header() + 0x15) == 2226 ?
-                                    find_node_of_type(i, 0x2d) : -1;
+        g_cells[i].buffer_control = has_buffer_control ? find_node_of_type(i, 0x2d) : -1;
     }
     init_all_cells(0);
     init_all_cells(1);

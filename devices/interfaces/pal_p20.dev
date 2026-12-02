@@ -3274,7 +3274,7 @@ device p20ra10 : FAMILY_PAL_P20 {
         extra_symbols = 30
         download = jedec
     }
-    simulation { output_enable_mode = 3 output_polarity_mode = 2 }
+    simulation { output_enable_mode = 3 output_polarity_mode = 2 power_up = low }
     sequence { next_function = d_special next_count = 1 input_function = d_special input_count = 1 }
     prom { data_width = 10 }
     fitter { }
@@ -4634,7 +4634,7 @@ device p20rp4a : FAMILY_PAL_P20 {
         extra_symbols = 6
         download = jedec
     }
-    simulation { }
+    simulation { output_polarity_mode = 2 power_up = low }
     sequence { next_function = d next_count = 1 input_function = d input_count = 1 }
     prom { data_width = 10 }
     fitter { }
@@ -4849,7 +4849,7 @@ device p20rp6a : FAMILY_PAL_P20 {
         extra_symbols = 4
         download = jedec
     }
-    simulation { }
+    simulation { output_polarity_mode = 2 power_up = low }
     sequence { next_function = d next_count = 1 input_function = d input_count = 1 }
     prom { data_width = 10 }
     fitter { }
@@ -5062,7 +5062,7 @@ device p20rp8a : FAMILY_PAL_P20 {
         extra_symbols = 2
         download = jedec
     }
-    simulation { }
+    simulation { output_polarity_mode = 2 power_up = low }
     sequence { next_function = d next_count = 1 input_function = d input_count = 1 }
     prom { data_width = 10 }
     fitter { }
@@ -5273,7 +5273,7 @@ device p20rp10a : FAMILY_PAL_P20 {
         input_line_slots = auto
         download = jedec
     }
-    simulation { }
+    simulation { output_polarity_mode = 2 power_up = low }
     sequence { next_function = d next_count = 1 input_function = d input_count = 1 }
     prom { data_width = 10 }
     fitter { }
@@ -6767,7 +6767,7 @@ device p20c1lcc : FAMILY_PAL_P20 {
 
 device p20c1mlcc : FAMILY_PAL_P20 {
     package { pins = 28 drawing_style = 4 }
-    power { ground = 14 supply = 28 }
+    power { ground = 15 supply = 28 }
     compatibility { attribute_20 = 1 }
     fuses { count = 640 }
     signature { }
@@ -7053,8 +7053,8 @@ family BASE_P20G10LCC : FAMILY_PAL_P20 {
         arg_compiler_link = no
     }
     instances link2 : link_2 {
-        arg_source = [product(oe1), product(oe2), product(oe3), product(oe4), product(oe5),
-            product(oe6), product(oe7), product(oe8), product(oe9), product(oe10)]
+        arg_source = [product(logic1), product(logic2), product(logic3), product(logic4), product(logic5),
+            product(logic6), product(logic7), product(logic8), product(logic9), product(logic10)]
         arg_pin = [27, 26, 25, 24, 23, 21, 20, 19, 18, 17]
         arg_group = [link1, link1, link1, link1, link1, link1, link1, link1, link1, link1]
         arg_compiler_link = [no, no, no, no, no, no, no, no, no, no]
@@ -7297,8 +7297,8 @@ device p20g10slcc : BASE_P20G10LCC {
         arg_compiler_link = no
     }
     instances link2 : link_2 {
-        arg_source = [product(oe1), product(oe2), product(oe3), product(oe4), product(oe5),
-            product(oe6), product(oe7), product(oe8), product(oe9), product(oe10)]
+        arg_source = [product(logic1), product(logic2), product(logic3), product(logic4), product(logic5),
+            product(logic6), product(logic7), product(logic8), product(logic9), product(logic10)]
         arg_pin = [27, 26, 25, 24, 23, 22, 21, 20, 18, 17]
         arg_group = [link1, link1, link1, link1, link1, link1, link1, link1, link1, link1]
         arg_compiler_link = [no, no, no, no, no, no, no, no, no, no]
@@ -7593,8 +7593,8 @@ device p20g10mlcc : FAMILY_PAL_P20 {
         arg_compiler_link = no
     }
     instances link2 : link_2 {
-        arg_source = [product(oe1), product(oe2), product(oe3), product(oe4), product(oe5),
-            product(oe6), product(oe7), product(oe8), product(oe9), product(oe10)]
+        arg_source = [product(logic1), product(logic2), product(logic3), product(logic4), product(logic5),
+            product(logic6), product(logic7), product(logic8), product(logic9), product(logic10)]
         arg_pin = [27, 26, 24, 23, 22, 21, 20, 19, 17, 16]
         arg_group = [link1, link1, link1, link1, link1, link1, link1, link1, link1, link1]
         arg_compiler_link = [no, no, no, no, no, no, no, no, no, no]
@@ -8048,7 +8048,7 @@ device p20l2lcc : FAMILY_PAL_P20 {
 
 device p20l2mlcc : FAMILY_PAL_P20 {
     package { pins = 28 drawing_style = 4 }
-    power { ground = 14 supply = 28 }
+    power { ground = 15 supply = 28 }
     compatibility { attribute_20 = 1 }
     fuses { count = 640 }
     signature { }
@@ -8086,7 +8086,7 @@ device p20l2mlcc : FAMILY_PAL_P20 {
     }
     instances cell1 : cell_terms_none_1 {
         arg_resource = [logic1, logic2]
-        arg_pin = [23, 21]
+        arg_pin = [23, 22]
         arg_first_fuse = [0, 320]
     }
     plot_step plot1 { operation = begin_fuses }
@@ -8248,6 +8248,7 @@ device p20l8lcc : BASE_P20L8LCC {
 }
 
 device p20l8mlcc : BASE_P20L8LCC {
+    power { ground = 15 supply = 28 }
     instances input1 : input_unspecified_1 {
         arg_signal = [input1, input2, input3, input4, input5]
         arg_pin = [1, 2, 3, 27, 4]
@@ -8706,6 +8707,7 @@ device p20r4lcc : BASE_P20R4LCC {
 }
 
 device p20r4mlcc : BASE_P20R4LCC {
+    power { ground = 15 supply = 28 }
     instance input1 : input_clock_1 { arg_pin = 1 }
     instances input2 : input_unspecified_1 {
         arg_signal = [input1, input2, input3]
@@ -8975,6 +8977,7 @@ device p20r6lcc : BASE_P20R6LCC {
 }
 
 device p20r6mlcc : BASE_P20R6LCC {
+    power { ground = 15 supply = 28 }
     instance input1 : input_clock_1 { arg_pin = 1 }
     instances input2 : input_unspecified_1 {
         arg_signal = [input1, input2, input3]
@@ -9215,6 +9218,7 @@ device p20r8lcc : BASE_P20R8LCC {
 }
 
 device p20r8mlcc : BASE_P20R8LCC {
+    power { ground = 15 supply = 28 }
     instance input1 : input_clock_1 { arg_pin = 1 }
     instances input2 : input_unspecified_1 {
         arg_signal = [input1, input2, input3]
@@ -9305,7 +9309,7 @@ family BASE_P20RA10LCC : FAMILY_PAL_P20 {
         extra_symbols = 30
         download = jedec
     }
-    simulation { output_enable_mode = 3 output_polarity_mode = 2 }
+    simulation { output_enable_mode = 3 output_polarity_mode = 2 power_up = low }
     sequence { next_function = d_special next_count = 1 input_function = d_special input_count = 1 }
     prom { data_width = 10 }
     fitter { }
@@ -10153,6 +10157,7 @@ device p20ra10lcc : BASE_P20RA10LCC {
 }
 
 device p20ra10slcc : BASE_P20RA10LCC {
+    power { ground = 15 supply = 28 }
     compiler {
         revision = 15
         register_resources = 10
@@ -10469,7 +10474,7 @@ device p20ra10mlcc : FAMILY_PAL_P20 {
         extra_symbols = 30
         download = jedec
     }
-    simulation { output_enable_mode = 3 output_polarity_mode = 2 }
+    simulation { output_enable_mode = 3 output_polarity_mode = 2 power_up = low }
     sequence { next_function = d_special next_count = 1 input_function = d_special input_count = 1 }
     prom { data_width = 10 }
     fitter { }
@@ -11342,7 +11347,7 @@ device p20rp10alcc : FAMILY_PAL_P20 {
         input_line_slots = auto
         download = jedec
     }
-    simulation { }
+    simulation { output_polarity_mode = 2 power_up = low }
     sequence { next_function = d next_count = 1 input_function = d input_count = 1 }
     prom { data_width = 10 }
     fitter { }
@@ -11571,7 +11576,7 @@ device p20rp4lcc : FAMILY_PAL_P20 {
         arg_low = 27
     }
     instance input16 : input_unspecified_1 { arg_signal = input9 arg_pin = 11 arg_high = 28 arg_low = 29 }
-    instance input17 : input_feedback_3 { arg_signal = feedback3 arg_pin = 16 arg_high = 30 arg_low = 31 }
+    instance input17 : input_feedback_3 { arg_signal = feedback3 arg_pin = 19 arg_high = 30 arg_low = 31 }
     instance input18 : input_unspecified_1 { arg_signal = input10 arg_pin = 12 arg_high = 32 arg_low = 33 }
     instance input19 : input_feedback_3 { arg_signal = feedback4 arg_pin = 18 arg_high = 34 arg_low = 35 }
     instances input20 : input_unspecified_1 {
@@ -11709,7 +11714,7 @@ device p20rp4alcc : FAMILY_PAL_P20 {
         extra_symbols = 6
         download = jedec
     }
-    simulation { }
+    simulation { output_polarity_mode = 2 power_up = low }
     sequence { next_function = d next_count = 1 input_function = d input_count = 1 }
     prom { data_width = 10 }
     fitter { }
@@ -12127,7 +12132,7 @@ device p20rp6alcc : FAMILY_PAL_P20 {
         extra_symbols = 4
         download = jedec
     }
-    simulation { }
+    simulation { output_polarity_mode = 2 power_up = low }
     sequence { next_function = d next_count = 1 input_function = d input_count = 1 }
     prom { data_width = 10 }
     fitter { }
@@ -12417,7 +12422,7 @@ device p20rp8lcc : FAMILY_PAL_P20 {
     instance input16 : input_unspecified_1 { arg_signal = input9 arg_pin = 11 arg_high = 28 arg_low = 29 }
     instance input17 : input_register_feedback_3 {
         arg_signal = register_feedback7
-        arg_pin = 16
+        arg_pin = 19
         arg_variant = default
         arg_high = 30
         arg_low = 31
@@ -12425,7 +12430,7 @@ device p20rp8lcc : FAMILY_PAL_P20 {
     instance input18 : input_unspecified_1 { arg_signal = input10 arg_pin = 12 arg_high = 32 arg_low = 33 }
     instance input19 : input_register_feedback_3 {
         arg_signal = register_feedback8
-        arg_pin = 15
+        arg_pin = 18
         arg_variant = default
         arg_high = 34
         arg_low = 35
@@ -12519,7 +12524,7 @@ device p20rp8alcc : FAMILY_PAL_P20 {
         extra_symbols = 2
         download = jedec
     }
-    simulation { }
+    simulation { output_polarity_mode = 2 power_up = low }
     sequence { next_function = d next_count = 1 input_function = d input_count = 1 }
     prom { data_width = 10 }
     fitter { }
@@ -12571,7 +12576,7 @@ device p20rp8alcc : FAMILY_PAL_P20 {
         arg_high = 18
         arg_low = 19
     }
-    instance input12 : input_unspecified_1 { arg_signal = input6 arg_pin = 8 arg_high = 20 arg_low = 21 }
+    instance input12 : input_unspecified_1 { arg_signal = input6 arg_pin = 9 arg_high = 20 arg_low = 21 }
     instance input13 : input_register_feedback_3 {
         arg_signal = register_feedback5
         arg_pin = 21
@@ -12886,7 +12891,7 @@ device p20x10lcc : FAMILY_PAL_P20 {
 
 device p20x10mlcc : FAMILY_PAL_P20 {
     package { pins = 28 drawing_style = 4 }
-    power { ground = 14 supply = 28 }
+    power { ground = 15 supply = 28 }
     compatibility { attribute_20 = 1 }
     fuses { count = 1600 }
     signature { }
@@ -13238,7 +13243,7 @@ device p20x4lcc : FAMILY_PAL_P20 {
 
 device p20x4mlcc : FAMILY_PAL_P20 {
     package { pins = 28 drawing_style = 4 }
-    power { ground = 14 supply = 28 }
+    power { ground = 15 supply = 28 }
     compatibility { attribute_20 = 1 }
     fuses { count = 1600 }
     signature { }
@@ -13604,7 +13609,7 @@ device p20x8lcc : FAMILY_PAL_P20 {
 
 device p20x8mlcc : FAMILY_PAL_P20 {
     package { pins = 28 drawing_style = 4 }
-    power { ground = 14 supply = 28 }
+    power { ground = 15 supply = 28 }
     compatibility { attribute_20 = 1 }
     fuses { count = 1600 }
     signature { }

@@ -266,7 +266,13 @@ static int drive_output(int sym, int registered, int value, int oe_pin, int oe_t
     if (g_feedback_sym[sym] == 0) {
         return pin_level;
     }
-    if (!g_vsima && rd32(dev_header() + 0x15) == 2226 && !registered && pin_level == LV_HIGHZ) {
+    if (!g_vsima && c->node_type == 0x15 &&
+        (rd32(dev_header() + 0x15) == 3210 || rd32(dev_header() + 0x15) == 3274)) {
+        /* The register has no separate array feedback. A disabled pad
+         * reads its external drive, or unknown when it is undriven. */
+        feedback = pin_level == LV_HIGHZ ? vector_level_of_pin(sym, c->number) : pin_level;
+    } else if (!g_vsima && !registered && pin_level == LV_HIGHZ &&
+        (c->buffer_control >= 0 || rd32(dev_header() + 0x15) == 2226)) {
         /* Restore the external drive explicitly: an earlier settling
          * pass may have overwritten this pin's input plane. */
         feedback = vector_level_of_pin(sym, c->number);
@@ -472,11 +478,15 @@ int eval_d(int sym, int pass)
     uint8_t *state = &g_reg_state[s[1]];
     int unstable = 0;
     int edge = clock_edge(s[10], s[12]);
+    unsigned fuses = rd32(dev_header() + 0x15);
+    int ra10 = !g_vsima && (fuses == 3210 || fuses == 3274);
+    int bypass = is_high(s[6]) && is_high(s[7]);
     check_node_type(sym, 0x15, 0x15, 0x15, 0x407, VTEXT("dt", "d-type output evaluation"));
     if ((!edge && pass != 0) || (edge && pass > 1)) {
-        if (is_high(s[6]) && is_high(s[7])) {
-            /* reset and preset together make the register transparent */
-            *state = (uint8_t)register_input(sym, s[0]);
+        if (bypass) {
+            /* RA10 selects D through a bypass mux. Simultaneous reset
+             * and preset do not specify a stored Q on release. */
+            *state = ra10 ? LV_UNKNOWN : (uint8_t)register_input(sym, s[0]);
             unstable = (int8_t)g_sig_unstable[s[0]];
         } else if (!edge) {
             if (!async_controls(state, s[6], s[7], g_vsima ? -1 : s[13], &unstable)) {
@@ -492,7 +502,8 @@ int eval_d(int sym, int pass)
             *state = (uint8_t)enabled_register_value(sym, *state, register_input(sym, s[0]));
         }
     }
-    g_sig_out[sym] = (uint8_t)drive_output(sym, 1, (int8_t)*state, s[2], s[3], s[4]);
+    int output = ra10 && bypass ? register_input(sym, s[0]) : (int8_t)*state;
+    g_sig_out[sym] = (uint8_t)drive_output(sym, 1, output, s[2], s[3], s[4]);
     return unstable;
 }
 
@@ -808,6 +819,12 @@ int eval_io(int sym, int pass)
     check_pin_type(sym, 0x25, 0x408, VTEXT("", "pin feedback evaluation"));
     if (node != -1 && g_cells[node].node_type != 0) {
         value = (int8_t)(g_vsima ? g_sig_out[s[0]] : g_reg_state[s[0]]);
+        if (!g_vsima && g_cells[node].node_type == 0x15 &&
+            (rd32(dev_header() + 0x15) == 3210 || rd32(dev_header() + 0x15) == 3274)) {
+            /* Both asynchronous controls select the RA10 bypass mux.
+             * Its output remains defined even when retained Q is not. */
+            value = (int8_t)g_node_level[node];
+        }
         if (true_out == 0) {
             if (polarity == 0 || polarity == 2) {
                 value = invert(value);
@@ -869,6 +886,10 @@ static int eval_feedback_register(int sym, int pass, int pin_type, int node_type
                 if (pin_type == 0x24) {
                     *state = (uint8_t)toggle((int8_t)g_sig_value[s[0]], (int8_t)*state);
                     *state = (uint8_t)toggle_polarity(sym, (int8_t)*state);
+                } else if (pin_type == 0x22 && !g_vsima) {
+                    /* Hidden D storage precedes a post-register output
+                     * inverter, just like an ordinary D register. */
+                    *state = (uint8_t)register_input(node >= 0 ? node : sym, s[0]);
                 } else if (nc->true_out == 0) {
                     *state = (uint8_t)invert((int8_t)g_sig_value[s[0]]);
                 } else {
